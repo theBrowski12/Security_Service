@@ -16,14 +16,12 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.oauth2.server.resource.OAuth2ResourceServerConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
-import org.springframework.security.provisioning.InMemoryUserDetailsManager;
-import org.springframework.security.provisioning.UserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
@@ -39,25 +37,26 @@ public class SecurityConfig {
 
     //  Gestion authentification avec spring security
     @Bean
-    public AuthenticationManager authenticationManager( UserDetailsManager userDetailsManager){
-        DaoAuthenticationProvider daoAuthenticationProvider= new DaoAuthenticationProvider();
-        daoAuthenticationProvider.setUserDetailsService(userDetailsManager);
-        daoAuthenticationProvider.setPasswordEncoder(passwordEncoder);
-        return new ProviderManager(daoAuthenticationProvider);
+    public AuthenticationManager authenticationManager(UserDetailsService userDetailsService){
+        DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
+        provider.setUserDetailsService((org.springframework.security.core.userdetails.UserDetailsService) userDetailsService);
+        provider.setPasswordEncoder(passwordEncoder);
+        return new ProviderManager(provider);
     }
 
 
 
-    // definit users au niveau de memoire
-    @Bean
-    public UserDetailsManager userDetailsManager(){
-        return new InMemoryUserDetailsManager(
-                User.withUsername("user1").password(passwordEncoder.encode("1234")).authorities("USER").build(),
-                User.withUsername("user2").password(passwordEncoder.encode("1234")).authorities("USER").build(),
-                User.withUsername("user3").password(passwordEncoder.encode("1234")).authorities("ADMIN").build()
 
-        );
-    }
+//    // definit users au niveau de memoire
+//    @Bean
+//    public UserDetailsManager userDetailsManager(){
+//        return new InMemoryUserDetailsManager(
+//                User.withUsername("user1").password(passwordEncoder.encode("1234")).authorities("USER").build(),
+//                User.withUsername("user2").password(passwordEncoder.encode("1234")).authorities("USER").build(),
+//                User.withUsername("user3").password(passwordEncoder.encode("1234")).authorities("ADMIN").build()
+//
+//        );
+//    }
 
 
     @Bean
